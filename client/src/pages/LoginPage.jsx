@@ -99,7 +99,7 @@ const LoginPage = () => {
           ></textarea>
         )}
 
-        <WrapButton>
+        <WrapButton type = "submit">
           {currState === "Sign Up" ? "Create Account" : "Login"}
         </WrapButton>
 

@@ -2,6 +2,8 @@ import { useContext, useState } from "react";
 import assets from "../assets/assets";
 import { AuthContext } from "../../context/AuthContext";
 import toast from "react-hot-toast";
+import WrapButton from "../components/WrapButton";
+
 
 const LoginPage = () => {
   const [currState, setCurrState] = useState("Sign Up");
@@ -97,12 +99,10 @@ const LoginPage = () => {
           ></textarea>
         )}
 
-        <button
-          type="submit"
-          className="py-3 bg-gradient-to-br from-yellow-400/20 to-yellow-400 text-white rounded-md cursor-pointer"
-        >
+        <WrapButton type = "submit">
           {currState === "Sign Up" ? "Create Account" : "Login"}
-        </button>
+        </WrapButton>
+
         <div className="flex items-center gap-2 text-sm text-gray-300">
           <input
             type="checkbox"

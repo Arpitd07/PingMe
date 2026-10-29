@@ -17,7 +17,7 @@ const ChatContainer = () => {
     if (selectedUser) {
       getMessages(selectedUser._id);
     }
-  }, [selectedUser]);
+  }, [getMessages, selectedUser]);
 
   useEffect(() => {
     if (scrollEnd.current && messages) {

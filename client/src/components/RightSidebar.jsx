@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext } from "react";
 import assets  from "../assets/assets";
 import { ChatContext } from "../../context/ChatContext";
 import { AuthContext } from "../../context/AuthContext";
@@ -6,12 +6,7 @@ import { AuthContext } from "../../context/AuthContext";
 const RightSidebar = () => {
   const { selectedUser, messages } = useContext(ChatContext);
   const { logout, onlineUsers } = useContext(AuthContext);
-  const [msgImages, setMsgImages] = useState([]);
-
-  // Get all images from the messages and set them to the state
-  useEffect(() => {
-    setMsgImages(messages.filter((msg) => msg.image).map((msg) => msg.image));
-  }, [messages]);
+  const msgImages = messages.filter((msg) => msg.image).map((msg) => msg.image);
 
   return (
     selectedUser && (

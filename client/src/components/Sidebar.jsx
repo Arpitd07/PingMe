@@ -28,7 +28,7 @@ const Sidebar = () => {
 
   useEffect(() => {
     getUsers();
-  }, [onlineUsers]);
+  }, [getUsers, onlineUsers]);
 
   return (
     <div

@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 import axios from "axios"
 import toast from "react-hot-toast";
 import {io} from "socket.io-client"
@@ -15,7 +15,22 @@ export const AuthProvider = ({children})=>{
     const [socket, setSocket] = useState(null);
 
     // check if the user is authenticated and if so, set the user data and connect to socket
-    const checkAuth = async ()=>{
+    const connectSocket = useCallback((userData) => {
+        if(!userData || socket?.connected) return;
+        const newSocket = io(backendUrl, {
+            query: {
+                userId: userData._id,
+            }
+        });
+        newSocket.connect();
+        setSocket(newSocket);
+
+        newSocket.on("getOnlineUsers", (userIds) => {
+            setOnlineUsers(userIds);
+        })
+    }, [socket]);
+
+    const checkAuth = useCallback(async ()=>{
         try {
             const { data } = await axios.get("/api/auth/check");
             if(data.success){
@@ -25,7 +40,7 @@ export const AuthProvider = ({children})=>{
         } catch (error) {
             toast.error(error.message)
         }
-    }
+    }, [connectSocket])
 
     // Login function to handle user authentication and socket connection
     const login = async (state, credentials) => {
@@ -54,7 +69,7 @@ export const AuthProvider = ({children})=>{
         setAuthUser(null);
         axios.defaults.headers.common["token"] = null;
         toast.success("Logged out successfully");
-        socket.disconnect();
+        socket?.disconnect();
     }
 
     // Update profile function to handle user profile updates
@@ -73,27 +88,12 @@ export const AuthProvider = ({children})=>{
     }
 
 
-    // connect socket function to handle socket connection and online user updates
-    const connectSocket = (userData) => {
-        if(!userData || socket?.connected) return;
-        const newSocket = io(backendUrl, {
-            query: {
-                userId: userData._id,
-            }
-        });
-        newSocket.connect();
-        setSocket(newSocket);
-
-        newSocket.on("getOnlineUsers", (userIds) => {
-            setOnlineUsers(userIds);
-        })
-    }
-
     useEffect(()=>{
         if(token){
             axios.defaults.headers.common["token"] = token;
+            queueMicrotask(() => checkAuth());
         }
-    },[])
+    },[token, checkAuth])
 
     const value = {
         axios,

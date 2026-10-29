@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import toast from "react-hot-toast";
 
@@ -12,7 +12,7 @@ export const ChatProvider = ({ children }) => {
   const { socket, axios } = useContext(AuthContext);
 
   // function to get all users for sidebar
-  const getUsers = async () => {
+  const getUsers = useCallback(async () => {
     try {
       const { data } = await axios.get("/api/messages/users");
       if (data.success) {
@@ -22,10 +22,10 @@ export const ChatProvider = ({ children }) => {
     } catch (error) {
       toast.error(error.message);
     }
-  };
+  }, [axios]);
 
   //function to get messages for selected user
-  const getMessages = async (userId) => {
+  const getMessages = useCallback(async (userId) => {
     try {
       const { data } = await axios.get(`/api/messages/${userId}`);
       if (data.success) {
@@ -34,10 +34,10 @@ export const ChatProvider = ({ children }) => {
     } catch (error) {
       toast.error(error.message);
     }
-  };
+  }, [axios]);
 
   //fucntion to send message to selected user
-  const sendMessage = async (messageData) => {
+  const sendMessage = useCallback(async (messageData) => {
     try {
       const { data } = await axios.post(
         `/api/messages/send/${selectedUser._id}`,
@@ -54,10 +54,10 @@ export const ChatProvider = ({ children }) => {
     } catch (error) {
       toast.error(error.message);
     }
-  };
+  }, [axios, selectedUser]);
 
   //function to subscribe to message for a selected user
-  const subscribeToMessage = async () => {
+  const subscribeToMessage = useCallback(() => {
     if (!socket) return;
 
     socket.on("newMessage", (newMessage) => {
@@ -78,17 +78,17 @@ export const ChatProvider = ({ children }) => {
         });
       }
     });
-  };
+  }, [axios, selectedUser, socket]);
 
   //function to unsubscribe from a message
-  const unsubscribeFromMessage = () => {
+  const unsubscribeFromMessage = useCallback(() => {
     if (socket) socket.off("newMessage");
-  };
+  }, [socket]);
 
   useEffect(() => {
     subscribeToMessage();
     return () => unsubscribeFromMessage();
-  }, [socket, selectedUser]);
+  }, [subscribeToMessage, unsubscribeFromMessage]);
 
   const value = {
     messages,

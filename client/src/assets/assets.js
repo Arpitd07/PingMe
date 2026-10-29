@@ -15,8 +15,6 @@ import menu_icon from "./menu_icon.png";
 import arrow_icon from "./arrow_icon.png";
 import bgImage from "./bgImage.svg";       // use `.svg` or `.png` - not both!
 import code from "./code.svg";
-import img1 from "./img1.jpg";
-import img2 from "./img2.jpg";
 
 const assets = {
   avatar_icon,

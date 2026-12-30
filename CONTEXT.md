@@ -35,5 +35,9 @@ _Avoid_: read
 **Session**:
 One login on one device. Logging out ends that Session only.
 
+**Account deletion**:
+Removes the Account, every Message the User sent or received, and the images they uploaded. It
+cannot be undone.
+
 **Presence**:
 Whether a User has at least one live connection.

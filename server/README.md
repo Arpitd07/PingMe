@@ -12,6 +12,7 @@ Run instructions are in the root `README.md`; how the code is laid out is in `AG
 | `POST /auth/logout`            |                                         |
 | `GET /users/me`                |                                         |
 | `PATCH /users/me`              | `fullName?`, `bio?`, `avatarUrl?`       |
+| `DELETE /users/me`             | `password`                              |
 | `POST /uploads/signature`      |                                         |
 | `GET /chats`                   |                                         |
 | `GET /chats/:userId/messages`  | `before?`, `limit?`                     |

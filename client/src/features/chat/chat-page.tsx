@@ -1,5 +1,5 @@
+import { Keyboard } from '@lucasmarkes/hairline/react';
 import { cn } from 'cn';
-import { MessagesSquare } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 
@@ -21,7 +21,7 @@ export const ChatPage = () => {
       {/* On a phone the list and the conversation take turns. */}
       <nav
         className={cn(
-          'w-full shrink-0 border-r md:block md:w-80 xl:w-96',
+          'w-full shrink-0 border-r bg-surface md:block md:w-80 xl:w-96',
           userId ? 'hidden' : 'block',
         )}
       >
@@ -41,12 +41,11 @@ export const ChatPage = () => {
             {showDetails && <ChatDetails peer={peer} onClose={() => setShowDetails(false)} />}
           </>
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-muted/40 text-center">
-            <span className="rounded-full bg-primary/10 p-5 text-primary">
-              <MessagesSquare className="size-10" />
-            </span>
-            <h2 className="text-lg font-semibold">Your messages</h2>
-            <p className="text-sm text-muted-foreground">Pick someone to start chatting.</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+            <div aria-hidden className="w-full max-w-sm">
+              <Keyboard className="line-figure [--hairline-plate:var(--background)]" />
+            </div>
+            <h2 className="text-lg font-semibold">Pick someone to start chatting</h2>
           </div>
         )}
       </div>

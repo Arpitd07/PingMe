@@ -95,7 +95,7 @@ export const MessageComposer = ({ onSend, onTyping }: MessageComposerProps) => {
   };
 
   return (
-    <div className="border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
       {attachment && (
         <div className="relative mb-2 w-fit">
           <img src={attachment.previewUrl} alt="To send" className="h-24 rounded-lg" />
@@ -124,7 +124,6 @@ export const MessageComposer = ({ onSend, onTyping }: MessageComposerProps) => {
         <Button
           variant="ghost"
           size="icon-lg"
-          className="size-10 rounded-full"
           onClick={() => fileInputRef.current?.click()}
           aria-label="Attach an image"
         >
@@ -140,11 +139,10 @@ export const MessageComposer = ({ onSend, onTyping }: MessageComposerProps) => {
           rows={1}
           placeholder="Message"
           aria-label="Message"
-          className="max-h-32 min-h-10 resize-none rounded-3xl bg-muted px-4 py-2"
+          className="max-h-32 min-h-10 resize-none rounded-lg bg-card px-3 py-2"
         />
         <Button
           size="icon-lg"
-          className="size-10 rounded-full"
           onClick={submit}
           disabled={!text.trim() && !attachment}
           aria-label="Send"

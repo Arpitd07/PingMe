@@ -77,7 +77,7 @@ export const MessageBubble = ({
         </button>
       ) : (
         hasMeta && (
-          <span className="flex items-center gap-1 px-1 pt-0.5 text-xs text-muted-foreground tabular-nums">
+          <span className="flex items-center gap-1 px-1 pt-0.5 text-xs text-muted-foreground">
             {time}
             {isMine && (
               <Icon

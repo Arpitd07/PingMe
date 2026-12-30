@@ -14,7 +14,7 @@ export const UserAvatar = ({ user, isOnline = false, className }: UserAvatarProp
   <span className="relative inline-flex shrink-0">
     <Avatar className={cn('size-10', className)}>
       {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-      <AvatarFallback className="bg-accent font-medium text-accent-foreground">
+      <AvatarFallback className="bg-primary/15 font-medium text-foreground">
         {initialsOf(user.fullName)}
       </AvatarFallback>
     </Avatar>

@@ -1,4 +1,5 @@
-import { ChevronLeft, Info, LoaderCircle } from 'lucide-react';
+import { cn } from 'cn';
+import { ChevronLeft, Info } from 'lucide-react';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -86,7 +87,7 @@ export const ChatThread = ({
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col">
-      <header className="flex items-center gap-3 border-b px-3 py-2.5">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b px-3">
         <Button variant="ghost" size="icon-lg" className="md:hidden" asChild>
           <Link to="/" aria-label="Back to chats">
             <ChevronLeft />
@@ -95,7 +96,7 @@ export const ChatThread = ({
         <UserAvatar user={peer} isOnline={isOnline} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate leading-tight font-semibold">{peer.fullName}</h2>
-          <p className={isTyping ? 'text-xs text-primary' : 'text-xs text-muted-foreground'}>
+          <p className={cn('text-xs', isTyping ? 'text-primary' : 'text-muted-foreground')}>
             {status}
           </p>
         </div>
@@ -105,17 +106,23 @@ export const ChatThread = ({
       </header>
 
       {isReconnecting && (
-        <p role="status" className="bg-amber-500/15 py-1 text-center text-xs">
+        <p role="status" className="bg-warning py-1 text-center text-xs text-warning-foreground">
           Reconnecting…
         </p>
       )}
 
       {messages.isPending ? (
-        <div className="flex flex-1 items-center justify-center bg-muted/40">
-          <LoaderCircle className="animate-spin text-muted-foreground" />
+        <div
+          role="status"
+          aria-label="Loading messages"
+          className="mx-auto flex w-full max-w-3xl flex-1 animate-pulse flex-col justify-end gap-3 p-4"
+        >
+          <span className="h-9 w-2/5 rounded-2xl bg-muted" />
+          <span className="h-9 w-1/2 self-end rounded-2xl bg-muted" />
+          <span className="h-9 w-1/3 rounded-2xl bg-muted" />
         </div>
       ) : messages.isError ? (
-        <div className="flex flex-1 flex-col items-center justify-center bg-muted/40 text-sm">
+        <div className="flex flex-1 flex-col items-center justify-center text-sm">
           <p className="text-muted-foreground">Could not load this conversation.</p>
           <Button variant="link" onClick={() => void messages.refetch()}>
             Try again

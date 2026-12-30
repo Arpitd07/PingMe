@@ -10,6 +10,21 @@ import { config } from './config/env.js';
 import { connectToDatabase } from './database.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+const PURGE_INTERVAL_MS = 60 * 60 * 1000;
+
+// No cron is needed: what is due is read from the database, so a run missed while the server was
+// down or asleep happens at the next start.
+const purgeDeletedAccounts = async () => {
+  try {
+    const { purgedIds, failures } = await useCases.purgeDeletedAccounts();
+    if (purgedIds.length) console.log(`Erased ${purgedIds.length} deleted account(s)`);
+    failures.forEach(({ userId, error }) =>
+      console.error(`Could not erase account ${userId}, trying again next run:`, error),
+    );
+  } catch (error) {
+    console.error('Error purging deleted accounts:', error);
+  }
+};
 
 const startServer = async () => {
   await connectToDatabase({ uri: config.mongoUri, dbName: config.mongoDb });
@@ -17,6 +32,9 @@ const startServer = async () => {
   const server = createServer(app);
   realtime.attach({ server, origins: config.webOrigins, authenticate: useCases.authenticate });
   server.listen(config.port, () => console.log(`Server listening on port ${config.port}`));
+
+  void purgeDeletedAccounts();
+  setInterval(() => void purgeDeletedAccounts(), PURGE_INTERVAL_MS);
 };
 
 const shutdown = async (signal: string) => {

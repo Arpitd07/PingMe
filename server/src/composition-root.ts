@@ -14,6 +14,7 @@ import { listMessages } from './use-cases/list-messages.js';
 import { logIn } from './use-cases/log-in.js';
 import { logOut } from './use-cases/log-out.js';
 import { markSeen } from './use-cases/mark-seen.js';
+import { purgeDeletedAccounts } from './use-cases/purge-deleted-accounts.js';
 import { refreshSession } from './use-cases/refresh-session.js';
 import { sendMessage } from './use-cases/send-message.js';
 import { signUp } from './use-cases/sign-up.js';
@@ -25,6 +26,7 @@ const tokens = createTokenService({
 });
 const images = createImageStore(config.cloudinary);
 const realtime = createRealtime();
+const now = () => new Date();
 const session = { users, tokens, createSessionId: randomUUID };
 
 const useCases = {
@@ -34,12 +36,13 @@ const useCases = {
   authenticate: authenticate({ users, tokens }),
   refreshSession: refreshSession({ users, tokens }),
   updateProfile: updateProfile({ users, images }),
-  deleteAccount: deleteAccount({
+  deleteAccount: deleteAccount({ users, passwords, realtime: realtime.publisher, now }),
+  purgeDeletedAccounts: purgeDeletedAccounts({
     users,
     messages,
     images,
-    passwords,
     realtime: realtime.publisher,
+    now,
   }),
   listChats: listChats({ users, messages }),
   listMessages: listMessages({ messages }),

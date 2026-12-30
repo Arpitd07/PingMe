@@ -20,7 +20,7 @@ const message = (id: string, minute: number, senderId = 'peer'): Message => ({
 });
 
 const chat = (id: string): Chat => ({
-  user: { id, fullName: id, bio: '', avatarUrl: null },
+  user: { id, fullName: id, bio: '', avatarUrl: null, isDeleted: false },
   lastMessage: null,
   unreadCount: 0,
 });

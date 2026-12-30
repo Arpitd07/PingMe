@@ -14,6 +14,7 @@ interface ServerToClientEvents {
   'presence:update': (onlineUserIds: UserId[]) => void;
   typing: (event: { userId: UserId; isTyping: boolean }) => void;
   'user:deleted': (event: { userId: UserId }) => void;
+  'user:purged': (event: { userId: UserId }) => void;
 }
 
 interface ClientToServerEvents {
@@ -70,6 +71,9 @@ export const createRealtime = () => {
     accountDeleted: ({ userId }) => {
       io.in(userRoom(userId)).disconnectSockets(true);
       io.emit('user:deleted', { userId });
+    },
+    accountPurged: ({ userId }) => {
+      io.emit('user:purged', { userId });
     },
   };
 

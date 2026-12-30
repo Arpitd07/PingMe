@@ -16,8 +16,14 @@ export interface UserRepository {
   listContacts(input: { userId: UserId }): Promise<Account[]>;
   addSession(input: { userId: UserId; sessionId: string }): Promise<void>;
   removeSession(input: { userId: UserId; sessionId: string }): Promise<void>;
-  /** Its sessions go with it, so tokens already issued stop working. */
-  deleteAccount(input: { userId: UserId }): Promise<void>;
+  /**
+   * Keeps only the name. Login details, profile and sessions are erased at once, so tokens already
+   * issued stop working and the email can be used again.
+   */
+  markDeleted(input: { userId: UserId; deletedAt: Date }): Promise<void>;
+  findDeletedBefore(input: { time: Date }): Promise<UserId[]>;
+  /** Removes a deleted account for good. Never removes one that is still in use. */
+  removeAccount(input: { userId: UserId }): Promise<void>;
 }
 
 export interface MessageRepository {
@@ -48,6 +54,7 @@ export interface RealtimePublisher {
   messagesSeen(input: { readerId: UserId; senderId: UserId; upToId: MessageId }): void;
   sessionEnded(input: { sessionId: string }): void;
   accountDeleted(input: { userId: UserId }): void;
+  accountPurged(input: { userId: UserId }): void;
 }
 
 export interface PasswordHasher {

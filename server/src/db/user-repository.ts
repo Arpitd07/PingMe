@@ -16,6 +16,7 @@ interface UserDocument {
   profilePic?: string | null;
   bio?: string | null;
   sessionIds?: string[] | null;
+  deletedAt?: Date | null;
 }
 
 const toAccount = (doc: UserDocument): Account => ({
@@ -26,6 +27,7 @@ const toAccount = (doc: UserDocument): Account => ({
   avatarUrl: doc.profilePic || null,
   passwordHash: doc.password,
   sessionIds: doc.sessionIds ?? [],
+  deletedAt: doc.deletedAt ?? null,
 });
 
 const toAccountOrNull = (doc: UserDocument | null) => (doc ? toAccount(doc) : null);
@@ -75,7 +77,30 @@ export const userRepository: UserRepository = {
     await UserModel.updateOne({ _id: userId }, { $pull: { sessionIds: sessionId } });
   },
 
-  deleteAccount: async ({ userId }) => {
-    await UserModel.deleteOne({ _id: userId });
+  markDeleted: async ({ userId, deletedAt }) => {
+    await UserModel.updateOne(
+      { _id: userId },
+      {
+        $set: {
+          // Frees the real address, while keeping the unique index satisfied.
+          email: `deleted-${userId}@deleted.invalid`,
+          // Not a password hash, so no password can match it.
+          password: '!',
+          bio: '',
+          profilePic: '',
+          sessionIds: [],
+          deletedAt,
+        },
+      },
+    );
+  },
+
+  findDeletedBefore: async ({ time }) =>
+    (await UserModel.find({ deletedAt: { $lte: time } }, { _id: 1 }).lean()).map(doc =>
+      toUserId(doc._id.toString()),
+    ),
+
+  removeAccount: async ({ userId }) => {
+    await UserModel.deleteOne({ _id: userId, deletedAt: { $ne: null } });
   },
 };

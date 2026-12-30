@@ -25,7 +25,8 @@ export const sendMessage =
   }) =>
   async (input: NewMessage): Promise<SendMessageOutcome> => {
     const { senderId, receiverId, imageUrl } = input;
-    if (senderId === receiverId || !(await users.findById({ userId: receiverId })))
+    const recipient = await users.findById({ userId: receiverId });
+    if (senderId === receiverId || !recipient || recipient.deletedAt)
       return { outcome: 'recipient-not-found' };
     if (imageUrl && !images.isOwnUpload({ url: imageUrl, userId: senderId }))
       return { outcome: 'foreign-image' };

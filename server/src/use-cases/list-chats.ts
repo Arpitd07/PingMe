@@ -13,6 +13,8 @@ export const listChats =
     ]);
     const byPeer = new Map(summaries.map(summary => [summary.peerId, summary]));
     const chats = contacts
+      // A deleted account is only listed where there is still a conversation to read.
+      .filter(contact => !contact.deletedAt || byPeer.has(contact.id))
       .map(contact => ({
         user: toPublicProfile(contact),
         lastMessage: byPeer.get(contact.id)?.lastMessage ?? null,

@@ -25,6 +25,7 @@ const setup = ({
   recordOutcome = 'recorded' as 'recorded' | 'already-recorded',
   receiverExists = true,
   ownImage = true,
+  recipientDeleted = false,
 } = {}) => {
   const messageCreated = jest.fn();
   const users: Pick<UserRepository, 'findById'> = {
@@ -38,6 +39,7 @@ const setup = ({
             avatarUrl: null,
             passwordHash: '',
             sessionIds: [],
+            deletedAt: recipientDeleted ? new Date(0) : null,
           }
         : null,
   };
@@ -57,12 +59,19 @@ const setup = ({
       messagesSeen: jest.fn(),
       sessionEnded: jest.fn(),
       accountDeleted: jest.fn(),
+      accountPurged: jest.fn(),
     },
   });
   return { send, messageCreated };
 };
 
 describe('sendMessage', () => {
+  it('refuses a deleted recipient', async () => {
+    const { send, messageCreated } = setup({ recipientDeleted: true });
+    await expect(send(input)).resolves.toEqual({ outcome: 'recipient-not-found' });
+    expect(messageCreated).not.toHaveBeenCalled();
+  });
+
   it('delivers a newly recorded message', async () => {
     const { send, messageCreated } = setup();
     await expect(send(input)).resolves.toEqual({ outcome: 'sent', message: stored });

@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema(
     profilePic: { type: String, default: '' },
     bio: { type: String, default: '' },
     sessionIds: { type: [String], default: [] },
+    deletedAt: { type: Date },
   },
   { timestamps: true },
 );

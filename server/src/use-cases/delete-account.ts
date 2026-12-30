@@ -1,27 +1,20 @@
-import type {
-  ImageStore,
-  MessageRepository,
-  PasswordHasher,
-  RealtimePublisher,
-  UserRepository,
-} from '../domain/ports.js';
+import type { PasswordHasher, RealtimePublisher, UserRepository } from '../domain/ports.js';
 import type { Account } from '../domain/users.js';
 
 export type DeleteAccountOutcome = { outcome: 'account-deleted' } | { outcome: 'wrong-password' };
 
+/** Closes the account at once. Its messages and images are erased later, by the purge. */
 export const deleteAccount =
   ({
     users,
-    messages,
-    images,
     passwords,
     realtime,
+    now,
   }: {
     users: UserRepository;
-    messages: MessageRepository;
-    images: ImageStore;
     passwords: PasswordHasher;
     realtime: RealtimePublisher;
+    now: () => Date;
   }) =>
   async ({
     account,
@@ -35,10 +28,7 @@ export const deleteAccount =
       return { outcome: 'wrong-password' };
 
     const userId = account.id;
-    // The account goes last. If an earlier step fails, the user can still sign in and try again.
-    await images.deleteUploads({ userId });
-    await messages.deleteByParticipant({ userId });
-    await users.deleteAccount({ userId });
+    await users.markDeleted({ userId, deletedAt: now() });
     realtime.accountDeleted({ userId });
     return { outcome: 'account-deleted' };
   };

@@ -7,6 +7,8 @@ export interface PublicProfile {
   fullName: string;
   bio: string;
   avatarUrl: string | null;
+  /** Its chats stay readable for a while, but nothing more can be sent to it. */
+  isDeleted: boolean;
 }
 
 export interface SessionUser extends PublicProfile {
@@ -59,6 +61,7 @@ export interface ServerToClientEvents {
   'presence:update': (onlineUserIds: string[]) => void;
   typing: (event: { userId: string; isTyping: boolean }) => void;
   'user:deleted': (event: { userId: string }) => void;
+  'user:purged': (event: { userId: string }) => void;
 }
 
 export interface ClientToServerEvents {

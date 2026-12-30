@@ -12,6 +12,7 @@ import request from 'supertest';
 
 import app from '../src/app.js';
 import { realtime, useCases } from '../src/composition-root.js';
+import { UserModel } from '../src/db/user-model.js';
 
 interface Signed {
   user: { id: string };
@@ -165,12 +166,26 @@ describe('messaging', () => {
 });
 
 describe('deleting an account', () => {
-  it('needs the password, then removes the account, its messages and its sessions', async () => {
+  const HOUR_MS = 60 * 60 * 1000;
+  const chatsOf = async (who: Signed) =>
+    (await request(server).get('/chats').set(bearer(who))).body.Response.chats;
+  const historyWith = async (peer: Signed) =>
+    (await request(server).get(`/chats/${peer.user.id}/messages`).set(bearer(alice))).body.Response
+      .messages;
+  // Stands in for a day passing.
+  const deletedHoursAgo = (who: Signed, hours: number) =>
+    UserModel.updateOne(
+      { _id: who.user.id },
+      { deletedAt: new Date(Date.now() - hours * HOUR_MS) },
+    );
+
+  it('closes the account at once and keeps its chats readable for a day', async () => {
     // Stands in for the provider, so no request leaves the machine.
     const deleteImages = jest
       .spyOn(cloudinary.api, 'delete_resources_by_prefix')
       .mockResolvedValue({});
     const carol = await signUp('carol');
+    const dave = await signUp('dave');
     await request(server)
       .post(`/chats/${carol.user.id}/messages`)
       .set(bearer(alice))
@@ -179,20 +194,15 @@ describe('deleting an account', () => {
     const announced = new Promise(resolve => aliceSocket.once('user:deleted', resolve));
     const carolSocket = await connect(carol.accessToken);
     const signedOut = new Promise(resolve => carolSocket.once('disconnect', resolve));
+    const remove = (who: Signed, password: string) =>
+      request(server).delete('/users/me').set(bearer(who)).send({ password });
 
-    const refused = await request(server)
-      .delete('/users/me')
-      .set(bearer(carol))
-      .send({ password: 'not-it' });
+    const refused = await remove(carol, 'not-it');
     expect(refused.body).toMatchObject({ Status: false, Response: { outcome: 'wrong-password' } });
-    expect(deleteImages).not.toHaveBeenCalled();
 
-    const deleted = await request(server)
-      .delete('/users/me')
-      .set(bearer(carol))
-      .send({ password: 'password123' });
-    expect(deleted.body.Response.outcome).toBe('account-deleted');
-    expect(deleteImages).toHaveBeenCalledWith(`pingme/${carol.user.id}/`, expect.anything());
+    expect((await remove(carol, 'password123')).body.Response.outcome).toBe('account-deleted');
+    // Dave never wrote to anyone, so nobody has a chat to keep.
+    await remove(dave, 'password123');
     await expect(announced).resolves.toEqual({ userId: carol.user.id });
     await signedOut;
 
@@ -201,12 +211,36 @@ describe('deleting an account', () => {
       .post('/auth/refresh')
       .send({ refreshToken: carol.refreshToken });
     expect(refresh.status).toBe(401);
-    const chats = await request(server).get('/chats').set(bearer(alice));
-    expect(JSON.stringify(chats.body)).not.toContain(carol.user.id);
-    const history = await request(server)
-      .get(`/chats/${carol.user.id}/messages`)
-      .set(bearer(alice));
-    expect(history.body.Response.messages).toEqual([]);
+
+    const chats = await chatsOf(alice);
+    expect(chats).toContainEqual(
+      expect.objectContaining({
+        user: expect.objectContaining({ id: carol.user.id, isDeleted: true }),
+      }),
+    );
+    expect(JSON.stringify(chats)).not.toContain(dave.user.id);
+    expect(await historyWith(carol)).toHaveLength(1);
+    const reply = await request(server)
+      .post(`/chats/${carol.user.id}/messages`)
+      .set(bearer(alice))
+      .send({ text: 'still there?', clientId: randomUUID() });
+    expect(reply.body.Response.outcome).toBe('recipient-not-found');
+    // The address is free again.
+    await signUp('carol');
+
+    await deletedHoursAgo(carol, 23);
+    expect((await useCases.purgeDeletedAccounts()).purgedIds).toEqual([]);
+    expect(deleteImages).not.toHaveBeenCalled();
+
+    await deletedHoursAgo(carol, 25);
+    const purged = new Promise(resolve => aliceSocket.once('user:purged', resolve));
+    expect((await useCases.purgeDeletedAccounts()).purgedIds).toEqual([carol.user.id]);
+    await expect(purged).resolves.toEqual({ userId: carol.user.id });
+    expect(deleteImages).toHaveBeenCalledWith(`pingme/${carol.user.id}/`, expect.anything());
+    expect(JSON.stringify(await chatsOf(alice))).not.toContain(carol.user.id);
+    expect(await historyWith(carol)).toEqual([]);
+    // Accounts still in use are never touched.
+    expect((await request(server).get('/users/me').set(bearer(bob))).status).toBe(200);
     deleteImages.mockRestore();
   });
 });

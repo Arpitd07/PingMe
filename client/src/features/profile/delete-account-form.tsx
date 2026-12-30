@@ -39,8 +39,9 @@ export const DeleteAccountForm = ({
   return (
     <form onSubmit={submit} className="grid gap-4">
       <p id={warningId} className="text-sm">
-        This removes your account, your photos and every message you sent or received. The people
-        you chatted with lose those conversations too. It cannot be undone.
+        You are signed out at once and cannot get back in. The people you chatted with can still
+        read your messages for a day. Then your messages and photos are erased. This cannot be
+        undone.
       </p>
       <div className="grid gap-2">
         <Label htmlFor="delete-password">Your password</Label>

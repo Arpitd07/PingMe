@@ -28,6 +28,7 @@ const Preview = ({ chat }: { chat: Chat }) => {
   const me = useCurrentUser();
   const { typingIds } = useRealtime();
   const { lastMessage } = chat;
+  if (chat.user.isDeleted) return <span>Account deleted</span>;
   if (typingIds.has(chat.user.id)) return <span className="text-primary">typing…</span>;
   if (!lastMessage) return <span>No messages yet</span>;
   return (

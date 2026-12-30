@@ -74,10 +74,19 @@ const applySeenToChats = (chats: Chat[], event: SeenEvent, myId: string): Chat[]
     };
   });
 
+/** A chat with messages stays, read-only. One without has nothing left to show. */
+const markDeletedInChats = (chats: Chat[], userId: string): Chat[] =>
+  chats.flatMap(chat => {
+    if (chat.user.id !== userId) return [chat];
+    if (!chat.lastMessage) return [];
+    return [{ ...chat, user: { ...chat.user, bio: '', avatarUrl: null, isDeleted: true } }];
+  });
+
 export {
   applyMessageToChats,
   applySeenToChats,
   flattenPages,
+  markDeletedInChats,
   markPagesSeen,
   peerOf,
   upsertMessage,

@@ -62,7 +62,8 @@ export const ChatThread = ({
       createdAt: message.createdAt,
       state: message.seen ? ('seen' as const) : ('sent' as const),
     })),
-    ...pending.map(({ outgoing, hasFailed }) => ({
+    // Nothing more can reach a deleted account, so there is nothing to retry.
+    ...(peer.isDeleted ? [] : pending).map(({ outgoing, hasFailed }) => ({
       key: outgoing.clientId,
       isMine: true,
       text: outgoing.text ?? null,
@@ -83,7 +84,8 @@ export const ChatThread = ({
 
   const isOnline = onlineIds.has(peer.id);
   const isTyping = typingIds.has(peer.id);
-  const status = isTyping ? 'typing…' : isOnline ? 'Online' : 'Offline';
+  const presence = isTyping ? 'typing…' : isOnline ? 'Online' : 'Offline';
+  const status = peer.isDeleted ? 'Account deleted' : presence;
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col">
@@ -147,7 +149,16 @@ export const ChatThread = ({
         />
       )}
 
-      <MessageComposer onSend={sendDraft} onTyping={isNow => sendTyping(peer.id, isNow)} />
+      {peer.isDeleted ? (
+        <p
+          role="status"
+          className="mx-auto w-full max-w-3xl px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-sm text-muted-foreground"
+        >
+          {peer.fullName} deleted their account. This chat will be removed within a day.
+        </p>
+      ) : (
+        <MessageComposer onSend={sendDraft} onTyping={isNow => sendTyping(peer.id, isNow)} />
+      )}
     </section>
   );
 };

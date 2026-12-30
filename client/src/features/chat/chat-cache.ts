@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   applyMessageToChats,
   applySeenToChats,
+  markDeletedInChats,
   markPagesSeen,
   peerOf,
   upsertMessage,
@@ -41,15 +42,17 @@ const applySeen = (queryClient: QueryClient, event: SeenEvent, myId: string) => 
   queryClient.setQueryData<Chat[]>(CHATS_KEY, data => data && applySeenToChats(data, event, myId));
 };
 
-/** Drops a deleted user's chat and conversation, and returns the chat that was there. */
+const markContactDeleted = (queryClient: QueryClient, userId: string) => {
+  queryClient.setQueryData<Chat[]>(CHATS_KEY, data => data && markDeletedInChats(data, userId));
+};
+
+/** Drops an erased user's chat and conversation. */
 const removeContact = (queryClient: QueryClient, userId: string) => {
-  const gone = queryClient.getQueryData<Chat[]>(CHATS_KEY)?.find(chat => chat.user.id === userId);
   queryClient.setQueryData<Chat[]>(
     CHATS_KEY,
     data => data && data.filter(chat => chat.user.id !== userId),
   );
   queryClient.removeQueries({ queryKey: messagesKey(userId) });
-  return gone;
 };
 
-export { applyMessage, applySeen, CHATS_KEY, messagesKey, removeContact };
+export { applyMessage, applySeen, CHATS_KEY, markContactDeleted, messagesKey, removeContact };

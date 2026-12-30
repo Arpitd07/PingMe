@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyMessageToChats,
   flattenPages,
+  markDeletedInChats,
   markPagesSeen,
   upsertMessage,
 } from '../src/lib/message-cache';
@@ -72,5 +73,21 @@ describe('applyMessageToChats', () => {
   it('does not count my own message as unread', () => {
     const [first] = applyMessageToChats([chat('peer')], message('a', 1, 'me'), 'me');
     expect(first?.unreadCount).toBe(0);
+  });
+});
+
+describe('markDeletedInChats', () => {
+  it('keeps a chat with messages, without the profile, and drops an empty one', () => {
+    const talked = {
+      ...chat('gone'),
+      user: { ...chat('gone').user, bio: 'Hi', avatarUrl: 'photo' },
+      lastMessage: message('1', 0),
+    };
+    const other = chat('other');
+
+    const [kept, untouched] = markDeletedInChats([talked, other], 'gone');
+    expect(kept?.user).toMatchObject({ bio: '', avatarUrl: null, isDeleted: true });
+    expect(untouched).toBe(other);
+    expect(markDeletedInChats([chat('gone'), other], 'gone')).toEqual([other]);
   });
 });

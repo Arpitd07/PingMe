@@ -3,14 +3,19 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { io } from 'socket.io-client';
 import type { Socket } from 'socket.io-client';
-import { toast } from 'sonner';
 
 import { useCurrentUser } from '@/features/auth/current-user';
 import { API_URL, refreshAccessToken } from '@/lib/api-client';
 import { readTokens } from '@/lib/session';
 import type { Chat, ClientToServerEvents, ServerToClientEvents } from '@/types/api';
 
-import { applyMessage, applySeen, CHATS_KEY, removeContact } from './chat-cache';
+import {
+  applyMessage,
+  applySeen,
+  CHATS_KEY,
+  markContactDeleted,
+  removeContact,
+} from './chat-cache';
 import { RealtimeContext } from './realtime-context';
 
 // The typing flag is dropped if the "stopped typing" event never arrives.
@@ -91,11 +96,8 @@ export const RealtimeProvider = ({ children }: { children: ReactNode }) => {
         void queryClient.invalidateQueries({ queryKey: CHATS_KEY });
     });
     socket.on('typing', ({ userId, isTyping }) => setTyping(userId, isTyping));
-    socket.on('user:deleted', ({ userId }) => {
-      const gone = removeContact(queryClient, userId);
-      // Say why, so a conversation you had does not just vanish.
-      if (gone?.lastMessage) toast(`${gone.user.fullName} deleted their account`);
-    });
+    socket.on('user:deleted', ({ userId }) => markContactDeleted(queryClient, userId));
+    socket.on('user:purged', ({ userId }) => removeContact(queryClient, userId));
     socket.connect();
 
     return () => {

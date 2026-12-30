@@ -3,6 +3,7 @@ import { Check, CheckCheck, CircleAlert, Clock } from 'lucide-react';
 import { motion } from 'motion/react';
 
 import { formatTime } from '@/lib/format';
+import type { DeliveryState } from '@/lib/message-groups';
 
 export interface ThreadItem {
   /** The clientId where there is one, so a bubble keeps its identity once the server replies. */
@@ -11,7 +12,7 @@ export interface ThreadItem {
   text: string | null;
   imageUrl: string | null;
   createdAt: string;
-  state: 'sending' | 'failed' | 'sent' | 'seen';
+  state: DeliveryState;
   retry?: () => void;
 }
 
@@ -20,11 +21,12 @@ const STATE_ICON = {
   failed: { Icon: CircleAlert, label: 'Not sent' },
   sent: { Icon: Check, label: 'Sent' },
   seen: { Icon: CheckCheck, label: 'Seen' },
-} as const satisfies Record<ThreadItem['state'], object>;
+} as const satisfies Record<DeliveryState, object>;
 
 interface MessageBubbleProps {
   item: ThreadItem;
   isLastOfGroup: boolean;
+  hasMeta: boolean;
   shouldAnimate: boolean;
   onOpenImage: (url: string) => void;
 }
@@ -32,56 +34,59 @@ interface MessageBubbleProps {
 export const MessageBubble = ({
   item,
   isLastOfGroup,
+  hasMeta,
   shouldAnimate,
   onOpenImage,
 }: MessageBubbleProps) => {
   const { Icon, label } = STATE_ICON[item.state];
-  const { imageUrl } = item;
+  const { imageUrl, isMine } = item;
+  const time = formatTime(item.createdAt);
   return (
     <motion.div
-      initial={shouldAnimate ? { opacity: 0, y: 10, scale: 0.97 } : false}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-      className={cn('flex flex-col', item.isMine ? 'items-end' : 'items-start')}
+      initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
+      className={cn('flex flex-col gap-0.5', isMine ? 'items-end' : 'items-start')}
     >
-      <div
-        className={cn(
-          'max-w-[85%] rounded-2xl p-1 shadow-xs sm:max-w-[70%]',
-          item.isMine ? 'bg-primary text-primary-foreground' : 'bg-card ring-1 ring-border',
-          isLastOfGroup && (item.isMine ? 'rounded-br-sm' : 'rounded-bl-sm'),
-        )}
-      >
-        {imageUrl && (
-          <button type="button" onClick={() => onOpenImage(imageUrl)} className="block">
-            <img src={imageUrl} alt="Shared" className="max-h-72 rounded-xl object-cover" />
-          </button>
-        )}
-        <div className="flex flex-wrap items-end justify-end gap-x-2 px-2 py-0.5">
-          {item.text && (
-            <p className="mr-auto text-[0.95rem] whitespace-pre-wrap [overflow-wrap:anywhere]">
-              {item.text}
-            </p>
+      {imageUrl && (
+        <button
+          type="button"
+          onClick={() => onOpenImage(imageUrl)}
+          title={time}
+          className="max-w-[85%] overflow-hidden rounded-2xl sm:max-w-[65%]"
+        >
+          <img src={imageUrl} alt="Shared" className="max-h-72 object-cover" />
+        </button>
+      )}
+      {item.text && (
+        <p
+          title={time}
+          className={cn(
+            'max-w-[85%] rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-snug sm:max-w-[70%]',
+            'whitespace-pre-wrap [overflow-wrap:anywhere]',
+            isMine ? 'bg-bubble-mine text-bubble-mine-foreground' : 'bg-bubble-theirs',
+            isLastOfGroup && (isMine ? 'rounded-br-sm' : 'rounded-bl-sm'),
           )}
-          <span
-            className={cn(
-              'flex items-center gap-1 text-[0.7rem] leading-4',
-              item.isMine ? 'text-primary-foreground/75' : 'text-muted-foreground',
-            )}
-          >
-            {formatTime(item.createdAt)}
-            {item.isMine && (
+        >
+          {item.text}
+        </p>
+      )}
+      {item.state === 'failed' ? (
+        <button type="button" onClick={item.retry} className="py-1 text-xs text-destructive">
+          Not sent. Tap to retry.
+        </button>
+      ) : (
+        hasMeta && (
+          <span className="flex items-center gap-1 px-1 pt-0.5 text-xs text-muted-foreground tabular-nums">
+            {time}
+            {isMine && (
               <Icon
                 aria-label={label}
-                className={cn('size-3.5', item.state === 'seen' && 'text-sky-200')}
+                className={cn('size-3.5', item.state === 'seen' && 'text-primary')}
               />
             )}
           </span>
-        </div>
-      </div>
-      {item.state === 'failed' && (
-        <button type="button" onClick={item.retry} className="mt-1 text-xs text-destructive">
-          Not sent. Tap to retry.
-        </button>
+        )
       )}
     </motion.div>
   );

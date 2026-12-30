@@ -2,31 +2,26 @@ import { ArrowDown, LoaderCircle } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { formatDay, isSameDay } from '@/lib/format';
+import { isSameGroup, showsMeta } from '@/lib/message-groups';
 
+import { ImageDialog } from './image-dialog';
 import { MessageBubble } from './message-bubble';
 import type { ThreadItem } from './message-bubble';
 
 const STICK_DISTANCE_PX = 80;
 const JUMP_DISTANCE_PX = 300;
-const GROUP_GAP_MS = 5 * 60 * 1000;
-
-const isSameGroup = (a: ThreadItem, b: ThreadItem) =>
-  a.isMine === b.isMine &&
-  isSameDay(a.createdAt, b.createdAt) &&
-  Date.parse(b.createdAt) - Date.parse(a.createdAt) < GROUP_GAP_MS;
 
 const TypingDots = () => (
   <div
     aria-label="Typing"
-    className="mt-2 flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-card px-4 py-3 ring-1 ring-border"
+    className="mt-3 flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-bubble-theirs px-4 py-3"
   >
     {[0, 150, 300].map(delay => (
       <span
         key={delay}
         style={{ animationDelay: `${delay}ms` }}
-        className="size-1.5 animate-bounce rounded-full bg-muted-foreground"
+        className="size-1.5 animate-pulse rounded-full bg-muted-foreground"
       />
     ))}
   </div>
@@ -106,13 +101,16 @@ export const MessageList = ({
   };
 
   return (
-    <div className="relative min-h-0 flex-1 bg-muted/40">
+    <div className="relative min-h-0 flex-1">
       <div
         ref={containerRef}
         onScroll={onScroll}
         className="h-full overflow-y-auto [overflow-anchor:none]"
       >
-        <div ref={contentRef} className="flex min-h-full flex-col justify-end px-3 py-4 sm:px-6">
+        <div
+          ref={contentRef}
+          className="mx-auto flex min-h-full max-w-3xl flex-col justify-end px-4 py-4"
+        >
           {hasOlder && (
             <Button variant="ghost" size="sm" className="mx-auto" onClick={loadOlder}>
               {isLoadingOlder && <LoaderCircle className="animate-spin" />}
@@ -127,7 +125,7 @@ export const MessageList = ({
             return (
               <Fragment key={item.key}>
                 {startsDay && (
-                  <p className="mx-auto my-3 rounded-full bg-card px-3 py-1 text-xs text-muted-foreground ring-1 ring-border">
+                  <p className="mt-5 mb-1 text-center text-xs font-medium text-muted-foreground">
                     {formatDay(item.createdAt)}
                   </p>
                 )}
@@ -135,6 +133,7 @@ export const MessageList = ({
                   <MessageBubble
                     item={item}
                     isLastOfGroup={!next || !isSameGroup(item, next)}
+                    hasMeta={showsMeta(item, next)}
                     shouldAnimate={Date.parse(item.createdAt) > openedAt}
                     onOpenImage={setOpenImage}
                   />
@@ -158,14 +157,7 @@ export const MessageList = ({
         </Button>
       )}
 
-      <Dialog open={openImage !== null} onOpenChange={open => !open && setOpenImage(null)}>
-        <DialogContent className="p-2 sm:max-w-3xl" aria-describedby={undefined}>
-          <DialogTitle className="sr-only">Shared image</DialogTitle>
-          {openImage && (
-            <img src={openImage} alt="Shared" className="max-h-[80dvh] w-full object-contain" />
-          )}
-        </DialogContent>
-      </Dialog>
+      <ImageDialog url={openImage} onClose={() => setOpenImage(null)} />
     </div>
   );
 };

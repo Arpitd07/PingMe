@@ -52,7 +52,13 @@ export const AuthPage = () => {
       <section className="flex flex-col items-center px-6 py-5 sm:px-12">
         <header className="flex w-full max-w-sm items-center justify-between">
           <p className="text-lg font-bold tracking-tight">PingMe</p>
-          <Button variant="ghost" size="icon-lg" onClick={toggleTheme} aria-label="Toggle theme">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="-mr-2.5"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+          >
             {theme === 'dark' ? <Sun /> : <Moon />}
           </Button>
         </header>

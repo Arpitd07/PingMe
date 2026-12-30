@@ -1,5 +1,5 @@
-import { Eye, EyeOff, LoaderCircle, MessageCircle, Moon, Sun } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Dish } from '@lucasmarkes/hairline/react';
+import { Eye, EyeOff, LoaderCircle, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -10,12 +10,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useTheme } from '@/features/theme/theme-provider';
 import { logIn, signUp } from '@/lib/api';
 import { writeTokens } from '@/lib/session';
-
-const SAMPLE_BUBBLES = [
-  { text: 'Are we still on for tonight?', mine: false },
-  { text: 'Yes! 8 pm at the usual place.', mine: true },
-  { text: 'Perfect. See you there 🙌', mine: false },
-];
 
 const readField = (form: FormData, name: string) => {
   const value = form.get(name);
@@ -54,51 +48,19 @@ export const AuthPage = () => {
   };
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-        <p className="flex items-center gap-2 text-lg font-semibold">
-          <MessageCircle className="size-6" /> PingMe
-        </p>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
-          {SAMPLE_BUBBLES.map((bubble, index) => (
-            <motion.p
-              key={bubble.text}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + index * 0.5 }}
-              className={
-                bubble.mine
-                  ? 'self-end rounded-2xl rounded-br-sm bg-white px-4 py-2.5 text-neutral-900'
-                  : 'self-start rounded-2xl rounded-bl-sm bg-white/15 px-4 py-2.5'
-              }
-            >
-              {bubble.text}
-            </motion.p>
-          ))}
-        </div>
-        <h2 className="text-3xl font-semibold tracking-tight">Conversations, as they happen.</h2>
-      </section>
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <section className="flex flex-col items-center px-6 py-5 sm:px-12">
+        <header className="flex w-full max-w-sm items-center justify-between">
+          <p className="text-lg font-bold tracking-tight">PingMe</p>
+          <Button variant="ghost" size="icon-lg" onClick={toggleTheme} aria-label="Toggle theme">
+            {theme === 'dark' ? <Sun /> : <Moon />}
+          </Button>
+        </header>
 
-      <section className="relative flex items-center justify-center p-6">
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="absolute top-4 right-4"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun /> : <Moon />}
-        </Button>
-
-        <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-4">
-          <header className="mb-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {isSigningUp ? 'Create your account' : 'Welcome back'}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {isSigningUp ? 'It takes less than a minute.' : 'Log in to continue to PingMe.'}
-            </p>
-          </header>
+        <form onSubmit={submit} className="my-auto flex w-full max-w-sm flex-col gap-4 py-8">
+          <h1 className="mb-2 text-3xl font-semibold tracking-tight">
+            {isSigningUp ? 'Create your account' : 'Log in to PingMe'}
+          </h1>
 
           {isSigningUp && (
             <div className="grid gap-2">
@@ -149,7 +111,7 @@ export const AuthPage = () => {
             {isPending && <LoaderCircle className="animate-spin" />}
             {isSigningUp ? 'Create account' : 'Log in'}
           </Button>
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {isSigningUp ? 'Already have an account?' : 'New to PingMe?'}{' '}
             <button
               type="button"
@@ -164,6 +126,11 @@ export const AuthPage = () => {
           </p>
         </form>
       </section>
+
+      {/* Decoration only, so it is hidden from screen readers and dropped on small screens. */}
+      <aside aria-hidden className="hidden items-center justify-center bg-surface p-12 lg:flex">
+        <Dish className="line-figure w-full max-w-xl" play />
+      </aside>
     </main>
   );
 };

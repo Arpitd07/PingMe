@@ -41,4 +41,15 @@ const applySeen = (queryClient: QueryClient, event: SeenEvent, myId: string) => 
   queryClient.setQueryData<Chat[]>(CHATS_KEY, data => data && applySeenToChats(data, event, myId));
 };
 
-export { applyMessage, applySeen, CHATS_KEY, messagesKey };
+/** Drops a deleted user's chat and conversation, and returns the chat that was there. */
+const removeContact = (queryClient: QueryClient, userId: string) => {
+  const gone = queryClient.getQueryData<Chat[]>(CHATS_KEY)?.find(chat => chat.user.id === userId);
+  queryClient.setQueryData<Chat[]>(
+    CHATS_KEY,
+    data => data && data.filter(chat => chat.user.id !== userId),
+  );
+  queryClient.removeQueries({ queryKey: messagesKey(userId) });
+  return gone;
+};
+
+export { applyMessage, applySeen, CHATS_KEY, messagesKey, removeContact };

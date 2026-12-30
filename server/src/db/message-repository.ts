@@ -95,4 +95,8 @@ export const messageRepository: MessageRepository = {
     );
     return result.modifiedCount;
   },
+
+  deleteByParticipant: async ({ userId }) => {
+    await MessageModel.deleteMany({ $or: [{ senderId: userId }, { receiverId: userId }] });
+  },
 };

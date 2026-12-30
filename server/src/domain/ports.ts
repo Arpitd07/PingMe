@@ -16,6 +16,8 @@ export interface UserRepository {
   listContacts(input: { userId: UserId }): Promise<Account[]>;
   addSession(input: { userId: UserId; sessionId: string }): Promise<void>;
   removeSession(input: { userId: UserId; sessionId: string }): Promise<void>;
+  /** Its sessions go with it, so tokens already issued stop working. */
+  deleteAccount(input: { userId: UserId }): Promise<void>;
 }
 
 export interface MessageRepository {
@@ -37,12 +39,15 @@ export interface MessageRepository {
     receiverId: UserId;
     upToId: MessageId;
   }): Promise<number>;
+  /** Everything the user sent and received. */
+  deleteByParticipant(input: { userId: UserId }): Promise<void>;
 }
 
 export interface RealtimePublisher {
   messageCreated(message: Message): void;
   messagesSeen(input: { readerId: UserId; senderId: UserId; upToId: MessageId }): void;
   sessionEnded(input: { sessionId: string }): void;
+  accountDeleted(input: { userId: UserId }): void;
 }
 
 export interface PasswordHasher {
@@ -73,4 +78,6 @@ export interface ImageStore {
   signUpload(input: { userId: UserId }): UploadSignature;
   /** True only for an image this user uploaded to our own storage. */
   isOwnUpload(input: { url: string; userId: UserId }): boolean;
+  /** Removes every image the user uploaded. Safe to repeat. */
+  deleteUploads(input: { userId: UserId }): Promise<void>;
 }

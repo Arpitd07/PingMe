@@ -47,8 +47,17 @@ const setup = ({
   const send = sendMessage({
     users: users as UserRepository,
     messages: messages as MessageRepository,
-    images: { isOwnUpload: () => ownImage, signUpload: () => ({ uploadUrl: '', fields: {} }) },
-    realtime: { messageCreated, messagesSeen: jest.fn(), sessionEnded: jest.fn() },
+    images: {
+      isOwnUpload: () => ownImage,
+      signUpload: () => ({ uploadUrl: '', fields: {} }),
+      deleteUploads: async () => {},
+    },
+    realtime: {
+      messageCreated,
+      messagesSeen: jest.fn(),
+      sessionEnded: jest.fn(),
+      accountDeleted: jest.fn(),
+    },
   });
   return { send, messageCreated };
 };

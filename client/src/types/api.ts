@@ -58,6 +58,7 @@ export interface ServerToClientEvents {
   'message:seen': (event: SeenEvent) => void;
   'presence:update': (onlineUserIds: string[]) => void;
   typing: (event: { userId: string; isTyping: boolean }) => void;
+  'user:deleted': (event: { userId: string }) => void;
 }
 
 export interface ClientToServerEvents {

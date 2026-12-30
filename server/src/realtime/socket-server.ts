@@ -13,6 +13,7 @@ interface ServerToClientEvents {
   'message:seen': (event: { readerId: UserId; senderId: UserId; upToId: MessageId }) => void;
   'presence:update': (onlineUserIds: UserId[]) => void;
   typing: (event: { userId: UserId; isTyping: boolean }) => void;
+  'user:deleted': (event: { userId: UserId }) => void;
 }
 
 interface ClientToServerEvents {
@@ -64,6 +65,11 @@ export const createRealtime = () => {
     },
     sessionEnded: ({ sessionId }) => {
       io.in(sessionRoom(sessionId)).disconnectSockets(true);
+    },
+    // Every user is everyone's contact, so everyone hears about it.
+    accountDeleted: ({ userId }) => {
+      io.in(userRoom(userId)).disconnectSockets(true);
+      io.emit('user:deleted', { userId });
     },
   };
 

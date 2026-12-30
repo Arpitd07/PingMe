@@ -74,4 +74,8 @@ export const userRepository: UserRepository = {
   removeSession: async ({ userId, sessionId }) => {
     await UserModel.updateOne({ _id: userId }, { $pull: { sessionIds: sessionId } });
   },
+
+  deleteAccount: async ({ userId }) => {
+    await UserModel.deleteOne({ _id: userId });
+  },
 };

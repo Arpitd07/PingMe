@@ -1,0 +1,9 @@
+failed=''
+
+sh .husky/check-commit-size.sh || failed=yes
+pnpm exec lint-staged --no-stash --continue-on-error || failed=yes
+
+if [ -n "$failed" ]; then
+  echo 'Commit blocked. Each failed check above says what to fix.' >&2
+  exit 1
+fi

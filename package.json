@@ -1,0 +1,20 @@
+{
+  "name": "pingme",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "pnpm --dir server lint && pnpm --dir client lint",
+    "typecheck": "pnpm --dir server typecheck && pnpm --dir client typecheck",
+    "test": "pnpm --dir server test && pnpm --dir client test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3"
+  }
+}

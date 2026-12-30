@@ -5,13 +5,7 @@ import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -40,7 +34,6 @@ const ProfileForm = ({ onSaved }: { onSaved: () => void }) => {
     try {
       const avatarUrl = photo ? await uploadImage(photo.file) : undefined;
       queryClient.setQueryData(['me'], await updateMe({ fullName, bio, avatarUrl }));
-      toast.success('Profile updated');
       onSaved();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not save');
@@ -90,7 +83,7 @@ const ProfileForm = ({ onSaved }: { onSaved: () => void }) => {
       </div>
       <Button type="submit" size="lg" disabled={isSaving}>
         {isSaving && <LoaderCircle className="animate-spin" />}
-        Save
+        Save profile
       </Button>
     </form>
   );
@@ -104,10 +97,9 @@ export const ProfileDialog = ({
   onOpenChange: (open: boolean) => void;
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent>
+    <DialogContent aria-describedby={undefined}>
       <DialogHeader>
         <DialogTitle>Edit profile</DialogTitle>
-        <DialogDescription>This is what others see on PingMe.</DialogDescription>
       </DialogHeader>
       <ProfileForm onSaved={() => onOpenChange(false)} />
     </DialogContent>

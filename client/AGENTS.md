@@ -21,3 +21,11 @@ Paths are relative to `client/`.
 - Every screen works on a phone, in both themes and with a keyboard.
 - An icon-only button has an `aria-label`.
 - Use the theme colours (`bg-background`, `text-muted-foreground`, `bg-primary`), not raw colours.
+
+## Design
+
+- `src/index.css` holds every colour, the font and the radius. Dark mode is `data-theme="dark"`.
+- Green marks the main action, the current selection and state. Nothing else.
+- No gradients, slogans, sample content or helper text that repeats a label.
+- A change you can already see needs no toast. Toasts are for failures.
+- Loading shows the shape of what is coming. Column headers share one height (`h-16`).

@@ -93,12 +93,21 @@ export const ChatThread = ({
             <ChevronLeft />
           </Link>
         </Button>
-        <UserAvatar user={peer} isOnline={isOnline} />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate leading-tight font-semibold">{peer.fullName}</h2>
-          <p className={cn('text-xs', isTyping ? 'text-primary' : 'text-muted-foreground')}>
-            {status}
-          </p>
+        <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-muted">
+          <UserAvatar user={peer} isOnline={isOnline} />
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate leading-tight font-semibold">{peer.fullName}</h2>
+            <p className={cn('text-xs', isTyping ? 'text-primary' : 'text-muted-foreground')}>
+              {status}
+            </p>
+          </div>
+          {/* Laid over the row, so all of it can be tapped and the name is still a heading. */}
+          <button
+            type="button"
+            onClick={onToggleDetails}
+            aria-label={`View ${peer.fullName}'s profile`}
+            className="absolute inset-0 rounded-lg"
+          />
         </div>
         <Button variant="ghost" size="icon-lg" onClick={onToggleDetails} aria-label="Details">
           <Info />

@@ -26,7 +26,7 @@ const isEnvelope = <T>(value: unknown): value is Envelope & { Response: T } =>
   'Response' in value;
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH';
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: object;
 }
 

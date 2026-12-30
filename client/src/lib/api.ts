@@ -17,6 +17,9 @@ const fetchMe = async () => (await request<{ user: SessionUser }>('/users/me')).
 const updateMe = async (body: { fullName?: string; bio?: string; avatarUrl?: string }) =>
   (await request<{ user: SessionUser }>('/users/me', { method: 'PATCH', body })).user;
 
+const deleteAccount = (body: { password: string }) =>
+  request<object>('/users/me', { method: 'DELETE', body });
+
 const fetchChats = async () => (await request<{ chats: Chat[] }>('/chats')).chats;
 
 const fetchMessages = ({ peerId, before }: { peerId: string; before: string }) =>
@@ -58,6 +61,7 @@ const uploadImage = async (file: File): Promise<string> => {
 };
 
 export {
+  deleteAccount,
   fetchChats,
   fetchMe,
   fetchMessages,

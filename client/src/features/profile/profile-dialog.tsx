@@ -13,6 +13,8 @@ import { UserAvatar } from '@/components/user-avatar';
 import { useCurrentUser } from '@/features/auth/current-user';
 import { updateMe, uploadImage } from '@/lib/api';
 
+import { DeleteAccountForm } from './delete-account-form';
+
 const ProfileForm = ({ onSaved }: { onSaved: () => void }) => {
   const me = useCurrentUser();
   const queryClient = useQueryClient();
@@ -89,19 +91,44 @@ const ProfileForm = ({ onSaved }: { onSaved: () => void }) => {
   );
 };
 
+const DELETE_WARNING_ID = 'delete-account-warning';
+
 export const ProfileDialog = ({
   open,
   onOpenChange,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent aria-describedby={undefined}>
-      <DialogHeader>
-        <DialogTitle>Edit profile</DialogTitle>
-      </DialogHeader>
-      <ProfileForm onSaved={() => onOpenChange(false)} />
-    </DialogContent>
-  </Dialog>
-);
+}) => {
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const changeOpen = (next: boolean) => {
+    // Reopening always starts on the profile, never halfway into deleting it.
+    if (!next) setIsDeleting(false);
+    onOpenChange(next);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogContent aria-describedby={isDeleting ? DELETE_WARNING_ID : undefined}>
+        <DialogHeader>
+          <DialogTitle>{isDeleting ? 'Delete account' : 'Edit profile'}</DialogTitle>
+        </DialogHeader>
+        {isDeleting ? (
+          <DeleteAccountForm warningId={DELETE_WARNING_ID} onCancel={() => setIsDeleting(false)} />
+        ) : (
+          <>
+            <ProfileForm onSaved={() => changeOpen(false)} />
+            <Button
+              variant="link"
+              className="justify-self-center text-destructive"
+              onClick={() => setIsDeleting(true)}
+            >
+              Delete account
+            </Button>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

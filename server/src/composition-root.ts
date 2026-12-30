@@ -8,6 +8,7 @@ import { createImageStore } from './services/image-store.js';
 import { passwordHasher as passwords } from './services/passwords.js';
 import { createTokenService } from './services/tokens.js';
 import { authenticate } from './use-cases/authenticate.js';
+import { deleteAccount } from './use-cases/delete-account.js';
 import { listChats } from './use-cases/list-chats.js';
 import { listMessages } from './use-cases/list-messages.js';
 import { logIn } from './use-cases/log-in.js';
@@ -33,6 +34,13 @@ const useCases = {
   authenticate: authenticate({ users, tokens }),
   refreshSession: refreshSession({ users, tokens }),
   updateProfile: updateProfile({ users, images }),
+  deleteAccount: deleteAccount({
+    users,
+    messages,
+    images,
+    passwords,
+    realtime: realtime.publisher,
+  }),
   listChats: listChats({ users, messages }),
   listMessages: listMessages({ messages }),
   sendMessage: sendMessage({ users, messages, images, realtime: realtime.publisher }),

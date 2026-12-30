@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import os from 'node:os';
 
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
+import { v2 as cloudinary } from 'cloudinary';
 import jwt from 'jsonwebtoken';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
@@ -160,5 +161,52 @@ describe('messaging', () => {
     const older = await get(`limit=2&before=${latest.nextCursor}`);
     expect(older.texts).toEqual(['read this', 'not arrived yet']);
     expect((await get(`limit=2&before=${older.nextCursor}`)).texts).toEqual(['hi bob']);
+  });
+});
+
+describe('deleting an account', () => {
+  it('needs the password, then removes the account, its messages and its sessions', async () => {
+    // Stands in for the provider, so no request leaves the machine.
+    const deleteImages = jest
+      .spyOn(cloudinary.api, 'delete_resources_by_prefix')
+      .mockResolvedValue({});
+    const carol = await signUp('carol');
+    await request(server)
+      .post(`/chats/${carol.user.id}/messages`)
+      .set(bearer(alice))
+      .send({ text: 'hi carol', clientId: randomUUID() });
+    const aliceSocket = await connect(alice.accessToken);
+    const announced = new Promise(resolve => aliceSocket.once('user:deleted', resolve));
+    const carolSocket = await connect(carol.accessToken);
+    const signedOut = new Promise(resolve => carolSocket.once('disconnect', resolve));
+
+    const refused = await request(server)
+      .delete('/users/me')
+      .set(bearer(carol))
+      .send({ password: 'not-it' });
+    expect(refused.body).toMatchObject({ Status: false, Response: { outcome: 'wrong-password' } });
+    expect(deleteImages).not.toHaveBeenCalled();
+
+    const deleted = await request(server)
+      .delete('/users/me')
+      .set(bearer(carol))
+      .send({ password: 'password123' });
+    expect(deleted.body.Response.outcome).toBe('account-deleted');
+    expect(deleteImages).toHaveBeenCalledWith(`pingme/${carol.user.id}/`, expect.anything());
+    await expect(announced).resolves.toEqual({ userId: carol.user.id });
+    await signedOut;
+
+    expect((await request(server).get('/users/me').set(bearer(carol))).status).toBe(401);
+    const refresh = await request(server)
+      .post('/auth/refresh')
+      .send({ refreshToken: carol.refreshToken });
+    expect(refresh.status).toBe(401);
+    const chats = await request(server).get('/chats').set(bearer(alice));
+    expect(JSON.stringify(chats.body)).not.toContain(carol.user.id);
+    const history = await request(server)
+      .get(`/chats/${carol.user.id}/messages`)
+      .set(bearer(alice));
+    expect(history.body.Response.messages).toEqual([]);
+    deleteImages.mockRestore();
   });
 });

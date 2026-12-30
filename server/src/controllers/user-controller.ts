@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { useCases } from '../composition-root.js';
 import { toSessionUser } from '../domain/users.js';
+import type { DeleteAccountOutcome } from '../use-cases/delete-account.js';
 import type { UpdateProfileOutcome } from '../use-cases/update-profile.js';
 import { handleErrorResponse, handleSuccessResponse } from '../utils/response-handler.js';
 import { sessionOf } from '../utils/signed-in-session.js';
@@ -15,11 +16,18 @@ const updateProfileSchema = z.object({
   avatarUrl: z.url().optional(),
 });
 
+const deleteAccountSchema = z.object({ password: z.string().min(1) });
+
 const UPDATE_PROFILE_MESSAGE = {
   updated: 'Profile updated',
   'foreign-image': 'Upload the image first',
   'user-not-found': 'User not found',
 } as const satisfies Record<UpdateProfileOutcome['outcome'], string>;
+
+const DELETE_ACCOUNT_MESSAGE = {
+  'account-deleted': 'Account deleted',
+  'wrong-password': 'That password is not right',
+} as const satisfies Record<DeleteAccountOutcome['outcome'], string>;
 
 /** GET /users/me */
 const getMe = (req: Request, res: Response) => {
@@ -44,6 +52,21 @@ const updateMe = async (req: Request, res: Response) => {
   }
 };
 
+/** DELETE /users/me */
+const deleteMe = async (req: Request, res: Response) => {
+  try {
+    const input = validate(deleteAccountSchema, req.body);
+    if (!input.isValid) return handleErrorResponse(res, input.message, input.responseData);
+    const { account } = sessionOf(req);
+    const result = await useCases.deleteAccount({ account, password: input.value.password });
+    const deleted = result.outcome === 'account-deleted';
+    handleSuccessResponse(res, deleted, DELETE_ACCOUNT_MESSAGE[result.outcome], result);
+  } catch (error) {
+    console.error('Error in deleteMe:', error);
+    handleErrorResponse(res, 'Failed to delete the account', {}, 500);
+  }
+};
+
 /** POST /uploads/signature */
 const signUpload = (req: Request, res: Response) => {
   try {
@@ -55,4 +78,4 @@ const signUpload = (req: Request, res: Response) => {
   }
 };
 
-export { getMe, signUpload, updateMe };
+export { deleteMe, getMe, signUpload, updateMe };

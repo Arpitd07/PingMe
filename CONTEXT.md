@@ -35,9 +35,13 @@ _Avoid_: read
 **Session**:
 One login on one device. Logging out ends that Session only.
 
-**Account deletion**:
-Removes the Account, every Message the User sent or received, and the images they uploaded. It
-cannot be undone.
+**Deleted account**:
+An Account closed by its User. Sign-in details, profile and Sessions are erased at once and it
+cannot be undone. Its Conversations stay readable for a day, with nothing more sent either way.
+
+**Purge**:
+Erasing a Deleted account for good a day later, with every Message its User sent or received and
+the images they uploaded.
 
 **Presence**:
 Whether a User has at least one live connection.

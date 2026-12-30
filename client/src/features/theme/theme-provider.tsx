@@ -25,7 +25,7 @@ const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const theme = chosen ?? (systemDark ? 'dark' : 'light');
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   const toggleTheme = () => {

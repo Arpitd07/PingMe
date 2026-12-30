@@ -2,6 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta
+      name="description"
+      content="PingMe: one-to-one chat with live delivery and read receipts."
+    />
     <link rel="icon" type="image/png" href="/favicon-removebg-preview.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>PingMe</title>
@@ -10,7 +14,7 @@
       const theme = localStorage.getItem('pingme.theme');
       const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
       if (theme === 'dark' || (theme !== 'light' && prefersDark)) {
-        document.documentElement.classList.add('dark');
+        document.documentElement.dataset.theme = 'dark';
       }
     </script>
   </head>

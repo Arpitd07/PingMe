@@ -14,10 +14,12 @@ export const UserAvatar = ({ user, isOnline = false, className }: UserAvatarProp
   <span className="relative inline-flex shrink-0">
     <Avatar className={cn('size-10', className)}>
       {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-      <AvatarFallback className="font-medium">{initialsOf(user.fullName)}</AvatarFallback>
+      <AvatarFallback className="bg-accent font-medium text-accent-foreground">
+        {initialsOf(user.fullName)}
+      </AvatarFallback>
     </Avatar>
     {isOnline && (
-      <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background bg-emerald-500" />
+      <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background bg-success" />
     )}
   </span>
 );

@@ -1,7 +1,9 @@
-import { Keyboard } from '@lucasmarkes/hairline/react';
+import { keyboard } from '@lucasmarkes/hairline';
 import { cn } from 'cn';
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
+
+import { LineFigure } from '@/components/line-figure';
 
 import { ChatDetails } from './chat-details';
 import { ChatSidebar } from './chat-sidebar';
@@ -42,9 +44,7 @@ export const ChatPage = () => {
           </>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-            <div aria-hidden className="w-full max-w-sm">
-              <Keyboard className="line-figure [--hairline-plate:var(--background)]" />
-            </div>
+            <LineFigure draw={keyboard} className="max-w-sm [--hairline-plate:var(--background)]" />
             <h2 className="text-lg font-semibold">Pick someone to start chatting</h2>
           </div>
         )}

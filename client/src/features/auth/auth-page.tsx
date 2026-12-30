@@ -1,8 +1,9 @@
-import { Dish } from '@lucasmarkes/hairline/react';
+import { dish } from '@lucasmarkes/hairline';
 import { Eye, EyeOff, LoaderCircle, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
+import { LineFigure } from '@/components/line-figure';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -135,7 +136,7 @@ export const AuthPage = () => {
 
       {/* Decoration only, so it is hidden from screen readers and dropped on small screens. */}
       <aside aria-hidden className="hidden items-center justify-center bg-surface p-12 lg:flex">
-        <Dish className="line-figure w-full max-w-xl" play />
+        <LineFigure draw={dish} play className="max-w-xl" />
       </aside>
     </main>
   );
